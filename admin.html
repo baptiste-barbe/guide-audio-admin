@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide Audio — Back Office</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#0A0A0B;--surface:#111113;--card:#18181B;--border:#27272A;--amber:#F59E0B;--amber-dim:#451A03;--green:#10B981;--red:#EF4444;--text:#FAFAFA;--text-dim:#71717A;--text-faint:#3F3F46;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;}
+.auth-wrapper{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+.auth-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:48px;width:380px;}
+.auth-logo{color:var(--amber);font-size:11px;font-weight:700;letter-spacing:3px;margin-bottom:8px;}
+.auth-title{font-size:26px;font-weight:700;margin-bottom:32px;}
+.auth-label{font-size:12px;color:var(--text-dim);margin-bottom:6px;display:block;letter-spacing:.5px;}
+.auth-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-size:14px;outline:none;margin-bottom:16px;}
+.auth-input:focus{border-color:var(--amber);}
+.auth-btn{width:100%;background:var(--amber);color:#000;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;}
+.auth-error{color:var(--red);font-size:13px;margin-top:12px;text-align:center;}
+.layout{display:flex;min-height:100vh;}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0;}
+.sidebar-logo{color:var(--amber);font-size:10px;font-weight:700;letter-spacing:3px;padding:0 8px;margin-bottom:32px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;color:var(--text-dim);margin-bottom:4px;}
+.nav-item:hover{background:var(--card);color:var(--text);}
+.nav-item.active{background:var(--amber-dim);color:var(--amber);font-weight:600;}
+.sidebar-bottom{margin-top:auto;}
+.logout-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:13px;color:var(--text-faint);width:100%;background:none;border:none;}
+.logout-btn:hover{color:var(--red);}
+.main{flex:1;overflow:auto;}
+.page{padding:32px;max-width:1100px;}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px;}
+.page-title{font-size:24px;font-weight:700;}
+.page-sub{color:var(--text-dim);font-size:14px;margin-top:4px;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 24px;}
+.stat-label{font-size:12px;color:var(--text-dim);letter-spacing:.5px;margin-bottom:8px;}
+.stat-value{font-size:32px;font-weight:700;}
+.stat-sub{font-size:12px;color:var(--text-dim);margin-top:4px;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:none;}
+.btn-primary{background:var(--amber);color:#000;}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border);}
+.btn-green{background:var(--green);color:#000;}
+.btn-red{background:#3F1212;color:var(--red);border:1px solid #7F1D1D;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.table-top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.search-input{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;width:200px;}
+.search-input:focus{border-color:var(--amber);}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:12px 20px;font-size:11px;color:var(--text-dim);letter-spacing:.8px;border-bottom:1px solid var(--border);font-weight:600;}
+td{padding:14px 20px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-green{background:#052E16;color:var(--green);}
+.badge-yellow{background:#451A03;color:#FCD34D;}
+.badge-blue{background:#1E3A5F;color:#93C5FD;}
+.audio-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text-dim);cursor:pointer;font-size:12px;}
+.audio-btn:hover,.audio-btn.playing{border-color:var(--amber);color:var(--amber);background:var(--amber-dim);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;width:560px;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:20px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.form-field{display:flex;flex-direction:column;gap:6px;}
+.form-field.full{grid-column:1/-1;}
+.form-label{font-size:12px;color:var(--text-dim);letter-spacing:.5px;}
+.form-input,.form-select{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;width:100%;}
+.form-input:focus,.form-select:focus{border-color:var(--amber);}
+.form-textarea{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;resize:vertical;min-height:80px;width:100%;}
+.form-textarea:focus{border-color:var(--amber);}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;}
+.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:24px;}
+.chart-title{font-size:14px;font-weight:600;margin-bottom:20px;}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.bar-label{width:160px;font-size:12px;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;}
+.bar-track{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;background:var(--amber);}
+.bar-count{width:50px;text-align:right;font-size:12px;color:var(--text-dim);}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;font-size:13px;z-index:200;display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.4);}
+.toast.success{border-color:var(--green);}
+.toast.error{border-color:var(--red);}
+.empty{text-align:center;padding:48px;color:var(--text-dim);}
+.loading{text-align:center;padding:48px;color:var(--text-dim);}
+.poi-name{font-weight:600;}
+.poi-desc{color:var(--text-dim);font-size:12px;margin-top:2px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef}=React;
+const SB='https://toacslizqlqbdljplanl.supabase.co';
+const KEY='sb_publishable_V82cu7Hx802FcLjDmE2kFA_O7bdKjmd';
+const PWD='guideaudio2026';
+const CATS=['monument','nature','village','histoire','gastronomie'];
+const ICONS={monument:'🏛',nature:'🌿',village:'🏘',histoire:'📜',gastronomie:'🍽'};
+
+async function db(path,opts={}){
+  const r=await fetch(`${SB}/rest/v1/${path}`,{
+    headers:{apikey:KEY,Authorization:`Bearer ${KEY}`,'Content-Type':'application/json',Prefer:opts.prefer||'',...(opts.headers||{})},
+    ...opts
+  });
+  if(!r.ok)throw new Error(await r.text());
+  const t=await r.text();
+  return t?JSON.parse(t):null;
+}
+
+function Toast({msg,type,onClose}){
+  useEffect(()=>{const t=setTimeout(onClose,3000);return()=>clearTimeout(t);},[]);
+  return <div className={`toast ${type}`}><span>{type==='success'?'✅':'❌'}</span><span>{msg}</span></div>;
+}
+
+function Auth({onLogin}){
+  const [p,setP]=useState('');
+  const [e,setE]=useState('');
+  const go=ev=>{ev.preventDefault();p===PWD?onLogin():setE('Mot de passe incorrect');};
+  return(
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <div className="auth-logo">GUIDE AUDIO</div>
+        <div className="auth-title">Back Office</div>
+        <form onSubmit={go}>
+          <label className="auth-label">MOT DE PASSE</label>
+          <input className="auth-input" type="password" value={p} onChange={e=>setP(e.target.value)} autoFocus placeholder="••••••••"/>
+          <button className="auth-btn" type="submit">Connexion →</button>
+          {e&&<div className="auth-error">{e}</div>}
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function PoiModal({poi,onClose,onSave}){
+  const blank={name:'',short_description:'',full_description:'',latitude:'',longitude:'',region:'bretagne',category:'monument',is_published:false,audio_url:'',audio_duration_seconds:0};
+  const [f,setF]=useState(poi||blank);
+  const [saving,setSaving]=useState(false);
+  const s=(k,v)=>setF(x=>({...x,[k]:v}));
+  const save=async()=>{
+    setSaving(true);
+    try{
+      const payload={...f,latitude:parseFloat(f.latitude),longitude:parseFloat(f.longitude),audio_duration_seconds:parseInt(f.audio_duration_seconds)||0};
+      if(poi?.id)await db(`points_of_interest?id=eq.${poi.id}`,{method:'PATCH',body:JSON.stringify(payload),prefer:'return=minimal'});
+      else await db('points_of_interest',{method:'POST',body:JSON.stringify(payload),prefer:'return=minimal'});
+      onSave();
+    }catch(e){alert('Erreur: '+e.message);}
+    setSaving(false);
+  };
+  return(
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal">
+        <div className="modal-title">{poi?'Modifier le POI':'Nouveau POI'}<button className="modal-close" onClick={onClose}>✕</button></div>
+        <div className="form-grid">
+          <div className="form-field full"><label className="form-label">NOM DU LIEU</label><input className="form-input" value={f.name} onChange={e=>s('name',e.target.value)} placeholder="ex: Pointe du Raz"/></div>
+          <div className="form-field"><label className="form-label">CATÉGORIE</label><select className="form-select" value={f.category} onChange={e=>s('category',e.target.value)}>{CATS.map(c=><option key={c} value={c}>{ICONS[c]} {c}</option>)}</select></div>
+          <div className="form-field"><label className="form-label">RÉGION</label><input className="form-input" value={f.region} onChange={e=>s('region',e.target.value)} placeholder="bretagne"/></div>
+          <div className="form-field"><label className="form-label">LATITUDE</label><input className="form-input" value={f.latitude} onChange={e=>s('latitude',e.target.value)} placeholder="48.0394"/></div>
+          <div className="form-field"><label className="form-label">LONGITUDE</label><input className="form-input" value={f.longitude} onChange={e=>s('longitude',e.target.value)} placeholder="-4.7347"/></div>
+          <div className="form-field full"><label className="form-label">DESCRIPTION COURTE</label><input className="form-input" value={f.short_description} onChange={e=>s('short_description',e.target.value)}/></div>
+          <div className="form-field full"><label className="form-label">DESCRIPTION COMPLÈTE</label><textarea className="form-textarea" value={f.full_description} onChange={e=>s('full_description',e.target.value)}/></div>
+          <div className="form-field full"><label className="form-label">URL AUDIO</label><input className="form-input" value={f.audio_url} onChange={e=>s('audio_url',e.target.value)} placeholder="https://..."/></div>
+          <div className="form-field"><label className="form-label">DURÉE (secondes)</label><input className="form-input" type="number" value={f.audio_duration_seconds} onChange={e=>s('audio_duration_seconds',e.target.value)}/></div>
+          <div className="form-field" style={{flexDirection:'row',alignItems:'center',gap:10,paddingTop:20}}><input type="checkbox" id="pub" checked={f.is_published} onChange={e=>s('is_published',e.target.checked)}/><label htmlFor="pub" style={{fontSize:13,cursor:'pointer',color:'var(--text)'}}>Publié dans l'app</label></div>
+        </div>
+        <div className="modal-footer">
+          <button className="btn btn-ghost" onClick={onClose}>Annuler</button>
+          <button className="btn btn-primary" onClick={save} disabled={saving}>{saving?'Enregistrement...':'✓ Enregistrer'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Dashboard({pois}){
+  const pub=pois.filter(p=>p.is_published).length;
+  const regs=[...new Set(pois.map(p=>p.region))];
+  const dur=pois.reduce((a,p)=>a+(p.audio_duration_seconds||0),0);
+  const byCat=CATS.map(c=>({c,n:pois.filter(p=>p.category===c).length})).filter(x=>x.n>0);
+  const maxC=Math.max(...byCat.map(x=>x.n),1);
+  const byReg=regs.map(r=>({r,n:pois.filter(p=>p.region===r).length}));
+  const maxR=Math.max(...byReg.map(x=>x.n),1);
+  return(
+    <div className="page">
+      <div className="page-header"><div><div className="page-title">Tableau de bord</div><div className="page-sub">Vue d'ensemble du catalogue</div></div></div>
+      <div className="stats-grid">
+        <div className="stat-card"><div className="stat-label">TOTAL POIs</div><div className="stat-value">{pois.length}</div><div className="stat-sub">{pub} publiés</div></div>
+        <div className="stat-card"><div className="stat-label">PUBLIÉS</div><div className="stat-value" style={{color:'var(--green)'}}>{pub}</div><div className="stat-sub">{pois.length-pub} en attente</div></div>
+        <div className="stat-card"><div className="stat-label">RÉGIONS</div><div className="stat-value" style={{color:'var(--amber)'}}>{regs.length}</div><div className="stat-sub">zones couvertes</div></div>
+        <div className="stat-card"><div className="stat-label">DURÉE TOTALE</div><div className="stat-value">{Math.round(dur/60)}<span style={{fontSize:16,color:'var(--text-dim)'}}> min</span></div><div className="stat-sub">de contenu</div></div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+        <div className="chart-wrap"><div className="chart-title">Par catégorie</div>{byCat.map(({c,n})=><div className="bar-row" key={c}><div className="bar-label">{ICONS[c]} {c}</div><div className="bar-track"><div className="bar-fill" style={{width:`${n/maxC*100}%`}}></div></div><div className="bar-count">{n}</div></div>)}</div>
+        <div className="chart-wrap"><div className="chart-title">Par région</div>{byReg.map(({r,n})=><div className="bar-row" key={r}><div className="bar-label">📍 {r}</div><div className="bar-track"><div className="bar-fill" style={{width:`${n/maxR*100}%`,background:'var(--green)'}}></div></div><div className="bar-count">{n}</div></div>)}</div>
+      </div>
+    </div>
+  );
+}
+
+function PoiList({pois,onRefresh,showToast}){
+  const [search,setSearch]=useState('');
+  const [filter,setFilter]=useState('all');
+  const [modal,setModal]=useState(null);
+  const [playId,setPlayId]=useState(null);
+  const audioRef=useRef(null);
+
+  const list=pois.filter(p=>{
+    const ms=p.name.toLowerCase().includes(search.toLowerCase())||(p.region||'').toLowerCase().includes(search.toLowerCase());
+    const mf=filter==='all'||(filter==='published'&&p.is_published)||(filter==='draft'&&!p.is_published)||filter===p.category;
+    return ms&&mf;
+  });
+
+  const togglePub=async poi=>{
+    try{
+      await db(`points_of_interest?id=eq.${poi.id}`,{method:'PATCH',body:JSON.stringify({is_published:!poi.is_published}),prefer:'return=minimal'});
+      showToast(poi.is_published?'Dépublié':'Publié ✓','success');
+      onRefresh();
+    }catch(e){showToast('Erreur','error');}
+  };
+
+  const del=async poi=>{
+    if(!confirm(`Supprimer "${poi.name}" ?`))return;
+    try{
+      await db(`points_of_interest?id=eq.${poi.id}`,{method:'DELETE'});
+      showToast('Supprimé','success');
+      onRefresh();
+    }catch(e){showToast('Erreur','error');}
+  };
+
+  const play=poi=>{
+    if(audioRef.current){audioRef.current.pause();audioRef.current=null;}
+    if(playId===poi.id){setPlayId(null);return;}
+    const a=new Audio(poi.audio_url);
+    a.play();
+    a.onended=()=>setPlayId(null);
+    audioRef.current=a;
+    setPlayId(poi.id);
+  };
+
+  return(
+    <div className="page">
+      <div className="page-header">
+        <div><div className="page-title">Points d'intérêt</div><div className="page-sub">{pois.length} lieux · {pois.filter(p=>p.is_published).length} publiés</div></div>
+        <button className="btn btn-primary" onClick={()=>setModal('new')}>+ Nouveau POI</button>
+      </div>
+      <div className="table-wrap">
+        <div className="table-top">
+          <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+            {['all','published','draft',...CATS].map(f=>(
+              <button key={f} className={`btn btn-sm ${filter===f?'btn-primary':'btn-ghost'}`} onClick={()=>setFilter(f)}>
+                {f==='all'?'Tous':f==='published'?'✓ Publiés':f==='draft'?'⏳ Brouillons':`${ICONS[f]} ${f}`}
+              </button>
+            ))}
+          </div>
+          <input className="search-input" placeholder="🔍 Rechercher..." value={search} onChange={e=>setSearch(e.target.value)}/>
+        </div>
+        {list.length===0?<div className="empty">Aucun lieu trouvé</div>:(
+          <table>
+            <thead><tr><th>LIEU</th><th>CATÉGORIE</th><th>RÉGION</th><th>AUDIO</th><th>STATUT</th><th>ACTIONS</th></tr></thead>
+            <tbody>
+              {list.map(poi=>(
+                <tr key={poi.id}>
+                  <td><div className="poi-name">{poi.name}</div><div className="poi-desc">{poi.short_description}</div></td>
+                  <td><span className="badge badge-blue">{ICONS[poi.category]} {poi.category}</span></td>
+                  <td style={{color:'var(--text-dim)'}}>📍 {poi.region}</td>
+                  <td>{poi.audio_url?<button className={`audio-btn ${playId===poi.id?'playing':''}`} onClick={()=>play(poi)}>{playId===poi.id?'⏸ Pause':'▶ Écouter'}</button>:<span style={{color:'var(--text-faint)'}}>—</span>}</td>
+                  <td><span className={`badge ${poi.is_published?'badge-green':'badge-yellow'}`}>{poi.is_published?'● Publié':'○ Brouillon'}</span></td>
+                  <td><div style={{display:'flex',gap:6}}>
+                    <button className="btn btn-ghost btn-sm" onClick={()=>setModal(poi)}>✏️</button>
+                    <button className={`btn btn-sm ${poi.is_published?'btn-ghost':'btn-green'}`} onClick={()=>togglePub(poi)}>{poi.is_published?'Dépublier':'✓ Publier'}</button>
+                    <button className="btn btn-red btn-sm" onClick={()=>del(poi)}>🗑</button>
+                  </div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      {modal&&<PoiModal poi={modal==='new'?null:modal} onClose={()=>setModal(null)} onSave={()=>{setModal(null);onRefresh();showToast('Enregistré ✓','success');}}/>}
+    </div>
+  );
+}
+
+function Stats({pois}){
+  const wa=pois.filter(p=>p.audio_url&&p.audio_duration_seconds>0);
+  const avg=wa.length?Math.round(wa.reduce((a,p)=>a+p.audio_duration_seconds,0)/wa.length):0;
+  const top=[...pois].filter(p=>p.audio_duration_seconds>0).sort((a,b)=>b.audio_duration_seconds-a.audio_duration_seconds).slice(0,8);
+  const maxD=top[0]?.audio_duration_seconds||1;
+  const regions=[...new Set(pois.map(p=>p.region))];
+  return(
+    <div className="page">
+      <div className="page-header"><div><div className="page-title">Statistiques</div><div className="page-sub">Analyse du catalogue audio</div></div></div>
+      <div className="stats-grid" style={{gridTemplateColumns:'repeat(3,1fr)'}}>
+        <div className="stat-card"><div className="stat-label">AVEC AUDIO</div><div className="stat-value" style={{color:'var(--amber)'}}>{wa.length}</div><div className="stat-sub">sur {pois.length} POIs</div></div>
+        <div className="stat-card"><div className="stat-label">DURÉE MOYENNE</div><div className="stat-value">{avg}<span style={{fontSize:16,color:'var(--text-dim)'}}> s</span></div><div className="stat-sub">par guide</div></div>
+        <div className="stat-card"><div className="stat-label">TOTAL AUDIO</div><div className="stat-value">{Math.round(wa.reduce((a,p)=>a+p.audio_duration_seconds,0)/60)}<span style={{fontSize:16,color:'var(--text-dim)'}}> min</span></div><div className="stat-sub">généré</div></div>
+      </div>
+      <div className="chart-wrap">
+        <div className="chart-title">Durée audio par lieu (top 8)</div>
+        {top.map(poi=>(
+          <div className="bar-row" key={poi.id}>
+            <div className="bar-label">{ICONS[poi.category]} {poi.name}</div>
+            <div className="bar-track"><div className="bar-fill" style={{width:`${poi.audio_duration_seconds/maxD*100}%`,background:poi.is_published?'var(--green)':'var(--amber)'}}></div></div>
+            <div className="bar-count">{Math.round(poi.audio_duration_seconds/60)} min</div>
+          </div>
+        ))}
+        <div style={{fontSize:12,color:'var(--text-faint)',marginTop:12}}>🟡 Brouillon &nbsp; 🟢 Publié</div>
+      </div>
+      <div className="chart-wrap">
+        <div className="chart-title">Couverture par région</div>
+        {regions.map(region=>{
+          const rp=pois.filter(p=>p.region===region);
+          const pub=rp.filter(p=>p.is_published).length;
+          return(
+            <div key={region} style={{display:'flex',alignItems:'center',gap:16,marginBottom:12}}>
+              <div style={{width:120,fontSize:13,color:'var(--text-dim)'}}>📍 {region}</div>
+              <div style={{flex:1,height:6,background:'var(--border)',borderRadius:3,overflow:'hidden'}}><div style={{height:'100%',width:`${pub/rp.length*100}%`,background:'var(--green)',borderRadius:3}}></div></div>
+              <div style={{fontSize:12,color:'var(--text-dim)',width:80,textAlign:'right'}}>{pub}/{rp.length} publiés</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [authed,setAuthed]=useState(false);
+  const [page,setPage]=useState('dashboard');
+  const [pois,setPois]=useState([]);
+  const [loading,setLoading]=useState(false);
+  const [toast,setToast]=useState(null);
+  const showToast=(msg,type='success')=>setToast({msg,type});
+
+  const load=async()=>{
+    setLoading(true);
+    try{setPois(await db('points_of_interest?order=created_at.desc')||[]);}
+    catch(e){showToast('Erreur chargement','error');}
+    setLoading(false);
+  };
+
+  useEffect(()=>{if(authed)load();},[authed]);
+  if(!authed)return <Auth onLogin={()=>setAuthed(true)}/>;
+
+  const NAV=[
+    {id:'dashboard',label:"Tableau de bord",icon:'📊'},
+    {id:'pois',label:"Points d'intérêt",icon:'📍'},
+    {id:'stats',label:"Statistiques",icon:'📈'},
+  ];
+
+  return(
+    <div className="layout">
+      <div className="sidebar">
+        <div className="sidebar-logo">GUIDE AUDIO</div>
+        {NAV.map(n=><div key={n.id} className={`nav-item ${page===n.id?'active':''}`} onClick={()=>setPage(n.id)}><span>{n.icon}</span>{n.label}</div>)}
+        <div className="sidebar-bottom"><button className="logout-btn" onClick={()=>setAuthed(false)}>⬅ Déconnexion</button></div>
+      </div>
+      <div className="main">
+        {loading?<div className="loading">Chargement...</div>:<>
+          {page==='dashboard'&&<Dashboard pois={pois}/>}
+          {page==='pois'&&<PoiList pois={pois} onRefresh={load} showToast={showToast}/>}
+          {page==='stats'&&<Stats pois={pois}/>}
+        </>}
+      </div>
+      {toast&&<Toast msg={toast.msg} type={toast.type} onClose={()=>setToast(null)}/>}
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html>
